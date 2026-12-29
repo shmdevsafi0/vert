@@ -1,0 +1,169 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "generatedAt": "2026-12-14T21:59:03.391Z",
+  "passed": 23,
+  "failed": 0,
+  "results": [
+    {
+      "name": "GET /api/ping (public)",
+      "expected": 200,
+      "actual": 200,
+      "detail": "{\"message\":\"pong\"}",
+      "ok": true
+    },
+    {
+      "name": "GET /api/data/dashboard sans JWT",
+      "expected": 401,
+      "actual": 401,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "GET /api/inconnue",
+      "expected": 404,
+      "actual": 404,
+      "detail": "JSON",
+      "ok": true
+    },
+    {
+      "name": "GET /dashboard (SPA)",
+      "expected": 200,
+      "actual": 200,
+      "detail": "text/html; charset=utf-8",
+      "ok": true
+    },
+    {
+      "name": "En-têtes HSTS + CSP + nosniff",
+      "expected": "présents",
+      "actual": "HSTS/CSP/nosniff",
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "CORS origine étrangère",
+      "expected": 403,
+      "actual": 403,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "ID de rapport avec injection SQL",
+      "expected": 401,
+      "actual": 401,
+      "detail": "refusé avant la base",
+      "ok": true
+    },
+    {
+      "name": "POST /api/auth/login (compte de test)",
+      "expected": 200,
+      "actual": 200,
+      "detail": "JWT émis",
+      "ok": true
+    },
+    {
+      "name": "Injection SQL dans /reports/:id (JWT valide)",
+      "expected": 400,
+      "actual": 400,
+      "detail": "motif d'identifiant rejeté",
+      "ok": true
+    },
+    {
+      "name": "Injection SQL dans ?limit=",
+      "expected": 400,
+      "actual": 400,
+      "detail": "pagination zod",
+      "ok": true
+    },
+    {
+      "name": "Pagination hors plafond",
+      "expected": 400,
+      "actual": 400,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "GET /api/data/reports?limit=5",
+      "expected": 200,
+      "actual": 200,
+      "detail": "n=5",
+      "ok": true
+    },
+    {
+      "name": "JWT audience étrangère",
+      "expected": 401,
+      "actual": 401,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "JWT alg=none",
+      "expected": 401,
+      "actual": 401,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "POST /api/auth/logout",
+      "expected": 204,
+      "actual": 204,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "Jeton révoqué après logout",
+      "expected": 401,
+      "actual": 401,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "Email avec CRLF (injection d'en-tête)",
+      "expected": 400,
+      "actual": 400,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "Email inconnu (anti-énumération)",
+      "expected": 202,
+      "actual": 202,
+      "detail": "{\"success\":true}",
+      "ok": true
+    },
+    {
+      "name": "1er envoi PIN vers compte non vérifié",
+      "expected": 202,
+      "actual": 202,
+      "detail": "{\"success\":true}",
+      "ok": true
+    },
+    {
+      "name": "2e envoi immédiat (plafond SMTP)",
+      "expected": 429,
+      "actual": 429,
+      "detail": "60",
+      "ok": true
+    },
+    {
+      "name": "PIN invalide (message uniforme)",
+      "expected": 400,
+      "actual": 400,
+      "detail": "message uniforme",
+      "ok": true
+    },
+    {
+      "name": "Corps > 64 ko sur /api/auth/login",
+      "expected": 413,
+      "actual": 413,
+      "detail": "",
+      "ok": true
+    },
+    {
+      "name": "Champ inconnu (is_admin) rejeté",
+      "expected": 400,
+      "actual": 400,
+      "detail": "",
+      "ok": true
+    }
+  ]
+}

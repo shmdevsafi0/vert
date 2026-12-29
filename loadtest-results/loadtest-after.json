@@ -1,0 +1,107 @@
+{
+  "label": "after",
+  "base": "http://127.0.0.1:3100",
+  "scenario": {
+    "users": 200,
+    "sharedIp": false,
+    "runId": "r9z5rz",
+    "rampSeconds": 30,
+    "targetDurationSeconds": 180,
+    "actualDurationSeconds": 181.74
+  },
+  "totals": {
+    "requests": 25624,
+    "rps": 140.99,
+    "errors": 0,
+    "errorRatePercent": 0,
+    "http5xx": 0,
+    "networkErrors": 0
+  },
+  "latency": {
+    "p50": 1.32,
+    "p95": 5.02,
+    "p99": 11.52,
+    "mean": 2.03,
+    "max": 37.26
+  },
+  "statusCounts": {
+    "200": 25624
+  },
+  "endpoints": {
+    "dashboard": {
+      "count": 6384,
+      "errors": 0,
+      "statuses": {
+        "200": 6384
+      },
+      "p50": 1.09,
+      "p95": 2.46,
+      "p99": 8.49,
+      "mean": 1.36,
+      "max": 23.47
+    },
+    "documents": {
+      "count": 6232,
+      "errors": 0,
+      "statuses": {
+        "200": 6232
+      },
+      "p50": 1.03,
+      "p95": 2.56,
+      "p99": 8.51,
+      "mean": 1.31,
+      "max": 23.78
+    },
+    "login": {
+      "count": 200,
+      "errors": 0,
+      "statuses": {
+        "200": 200
+      },
+      "p50": 4.07,
+      "p95": 6.52,
+      "p99": 9.86,
+      "mean": 4.48,
+      "max": 37.26
+    },
+    "offline-verify": {
+      "count": 200,
+      "errors": 0,
+      "statuses": {
+        "200": 200
+      },
+      "p50": 1.86,
+      "p95": 3.3,
+      "p99": 9.29,
+      "mean": 2.13,
+      "max": 13.01
+    },
+    "report-detail": {
+      "count": 6276,
+      "errors": 0,
+      "statuses": {
+        "200": 6276
+      },
+      "p50": 1.08,
+      "p95": 2.42,
+      "p99": 7.92,
+      "mean": 1.33,
+      "max": 32.95
+    },
+    "reports": {
+      "count": 6332,
+      "errors": 0,
+      "statuses": {
+        "200": 6332
+      },
+      "p50": 3.39,
+      "p95": 7.52,
+      "p99": 17.03,
+      "mean": 4.04,
+      "max": 34.54
+    }
+  },
+  "sampleFailures": [],
+  "sampleNetworkErrors": [],
+  "generatedAt": "2026-12-14T21:51:58.101Z"
+}

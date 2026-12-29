@@ -1,0 +1,25 @@
+PASS  GET /api/ping (public)                               attendu=200 obtenu=200 — {"message":"pong"}
+PASS  GET /api/data/dashboard sans JWT                     attendu=401 obtenu=401
+PASS  GET /api/inconnue                                    attendu=404 obtenu=404 — JSON
+PASS  GET /dashboard (SPA)                                 attendu=200 obtenu=200 — text/html; charset=utf-8
+PASS  En-têtes HSTS + CSP + nosniff                        attendu=présents obtenu=HSTS/CSP/nosniff
+PASS  CORS origine étrangère                               attendu=403 obtenu=403
+PASS  ID de rapport avec injection SQL                     attendu=401 obtenu=401 — refusé avant la base
+PASS  POST /api/auth/login (compte de test)                attendu=200 obtenu=200 — JWT émis
+PASS  Injection SQL dans /reports/:id (JWT valide)         attendu=400 obtenu=400 — motif d'identifiant rejeté
+PASS  Injection SQL dans ?limit=                           attendu=400 obtenu=400 — pagination zod
+PASS  Pagination hors plafond                              attendu=400 obtenu=400
+PASS  GET /api/data/reports?limit=5                        attendu=200 obtenu=200 — n=5
+PASS  JWT audience étrangère                               attendu=401 obtenu=401
+PASS  JWT alg=none                                         attendu=401 obtenu=401
+PASS  POST /api/auth/logout                                attendu=204 obtenu=204
+PASS  Jeton révoqué après logout                           attendu=401 obtenu=401
+PASS  Email avec CRLF (injection d'en-tête)                attendu=400 obtenu=400
+PASS  Email inconnu (anti-énumération)                     attendu=202 obtenu=202 — {"success":true}
+PASS  1er envoi PIN vers compte non vérifié                attendu=202 obtenu=202 — {"success":true}
+PASS  2e envoi immédiat (plafond SMTP)                     attendu=429 obtenu=429 — 60
+PASS  PIN invalide (message uniforme)                      attendu=400 obtenu=400 — message uniforme
+PASS  Corps > 64 ko sur /api/auth/login                    attendu=413 obtenu=413
+PASS  Champ inconnu (is_admin) rejeté                      attendu=400 obtenu=400
+
+23/23 sondes réussies.

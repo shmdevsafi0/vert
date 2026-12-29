@@ -1,0 +1,3 @@
+cpu_percent_avg=16.6
+rss_avg_kb=142272
+samples=181

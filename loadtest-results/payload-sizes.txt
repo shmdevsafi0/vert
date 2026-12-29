@@ -1,0 +1,14 @@
+Mesure des tailles de réponse (curl -w '%{size_download}', 1 appel, JWT valide)
+Serveur "before" = arbre de départ + stub uniquement, port 3200
+Serveur "after"  = arbre durci, port 3100
+
+GET /api/data/reports (200 premières lignes côté "after", toutes côté "before")
+  after  : 101 177 octets brut -> 3 234 octets gzip  (compression 96,8 %)
+  before : 126 441 octets brut -> 126 441 octets gzip (aucune compression)
+
+GET /api/data/dashboard (petit JSON < 1 ko : non compressé dans les deux cas)
+  after  : 237 octets
+  before : 237 octets
+
+Note : la différence de taille brute sur /reports vient aussi de la pagination
+plafonnée (200 lignes par défaut côté durci, 250 lignes renvoyées côté before).

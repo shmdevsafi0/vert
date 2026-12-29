@@ -1,0 +1,337 @@
+/** @import must precede all other statements */
+@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /**
+   * Charte SHM · portail بوابة الكشافة (vert et olive).
+   *
+   * Deux niveaux de couleurs cohabitent :
+   *  - l'échelle bleue complète --brand-50 … --brand-900 (utilisée par les
+   *    composants Tailwind brand.* et par les classes de boutons) ;
+   *  - les tokens shadcn historiques exprimés en HSL, conservés pour que
+   *    les composants ui/* continuent de fonctionner.
+   */
+  :root {
+    /* Échelle verte de la charte SHM Kachafa. */
+    --brand-50: #f0fdf4;
+    --brand-100: #dcfce7;
+    --brand-200: #bbf7d0;
+    --brand-300: #86efac;
+    --brand-400: #4ade80;
+    --brand-500: #22c55e;
+    --brand-600: #16a34a;
+    --brand-700: #15803d;
+    --brand-800: #166534;
+    --brand-900: #14532d;
+    --brand-ink: #0b2e1a;
+
+    /* Accent lime + olive (survol / pressé), orange complémentaire (alerte / CTA secondaire). */
+    --accent: #84cc16;
+    --accent-hover: #65a30d;
+    --accent-pressed: #4d7c0f;
+    --accent-foreground: #0b2e1a;
+    --warm: #f97316;
+    --warm-hover: #ea580c;
+
+    /* Surfaces de page : un bleu très clair, pas du blanc plat. */
+    --page: #f6faf4;
+
+    --background: 120 20% 99%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 142.4 71.8% 29.2%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 140 40% 93%;
+    --secondary-foreground: 142.4 71.8% 29.2%;
+
+    --muted: 140 30% 96%;
+    --muted-foreground: 215 16% 42%;
+
+    --accent-hsl: 83.7 80.5% 44.3%;
+    --accent-foreground-hsl: 143.8 61.2% 14%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 140 30% 90%;
+    --input: 140 30% 88%;
+    --ring: 142.4 71.8% 29.2%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 142.4 71.8% 29.2%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 83.7 80.5% 44.3%;
+    --sidebar-accent-foreground: 143.8 61.2% 14%;
+    --sidebar-border: 140 30% 90%;
+    --sidebar-ring: 142.4 71.8% 29.2%;
+  }
+
+  .dark {
+    --brand-50: #061409;
+    --brand-100: #0b1f10;
+    --brand-200: #123019;
+    --brand-300: #1a4a25;
+    --brand-400: #1f6b33;
+    --brand-500: #4ade80;
+    --brand-600: #86efac;
+    --brand-700: #4ade80;
+    --brand-800: #bbf7d0;
+    --brand-900: #dcfce7;
+    --brand-ink: #ecfdf3;
+
+    --accent: #84cc16;
+    --accent-hover: #65a30d;
+    --accent-pressed: #4d7c0f;
+    --accent-foreground: #0b2e1a;
+    --warm: #fb923c;
+    --warm-hover: #f97316;
+
+    --page: #071209;
+
+    --background: 140 45% 7%;
+    --foreground: 138 40% 93%;
+
+    --card: 140 40% 10%;
+    --card-foreground: 138 40% 93%;
+
+    --popover: 140 40% 10%;
+    --popover-foreground: 138 40% 93%;
+
+    --primary: 142 60% 55%;
+    --primary-foreground: 140 45% 8%;
+
+    --secondary: 140 30% 16%;
+    --secondary-foreground: 138 40% 93%;
+
+    --muted: 140 30% 16%;
+    --muted-foreground: 140 12% 65%;
+
+    --accent-hsl: 83.7 80.5% 44.3%;
+    --accent-foreground-hsl: 143.8 61.2% 14%;
+
+    --destructive: 0 62.8% 44%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 140 30% 20%;
+    --input: 140 30% 20%;
+    --ring: 142 60% 55%;
+    --sidebar-background: 140 40% 10%;
+    --sidebar-foreground: 138 40% 93%;
+    --sidebar-primary: 142 60% 55%;
+    --sidebar-primary-foreground: 140 45% 8%;
+    --sidebar-accent: 83.7 80.5% 44.3%;
+    --sidebar-accent-foreground: 143.8 61.2% 14%;
+    --sidebar-border: 140 30% 20%;
+    --sidebar-ring: 142 60% 55%;
+  }
+}
+
+@layer components {
+  /* ---------- Dégradés & surfaces ---------- */
+  .shm-gradient {
+    background-image: linear-gradient(90deg, #15803d 0%, #4d7c0f 100%);
+  }
+
+  .shm-text-gradient {
+    background-image: linear-gradient(90deg, var(--brand-900) 0%, var(--brand-700) 45%, var(--brand-500) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .shm-card {
+    @apply bg-white border border-brand-100 shadow-sm hover:shadow-md transition-shadow duration-300 rounded-2xl p-6;
+  }
+
+  .shm-glow {
+    @apply transition-all duration-300;
+  }
+
+  .shm-glow:hover {
+    box-shadow: 0 12px 28px -8px rgba(21, 128, 61, 0.35);
+  }
+
+  .shm-glow:active {
+    box-shadow: 0 2px 6px -2px rgba(20, 83, 45, 0.25);
+  }
+
+  .section-title {
+    @apply text-3xl md:text-4xl font-bold text-brand-900 mb-4;
+  }
+
+  .stat-card {
+    @apply bg-white rounded-xl border border-brand-100 shadow-sm p-6 hover:shadow-lg hover:border-brand-200 transition-all duration-300;
+  }
+
+  /* ---------- Boutons ---------- */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-lg px-4 py-2 font-semibold select-none;
+    transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out,
+      box-shadow 150ms ease-out, transform 150ms ease-out, opacity 150ms ease-out;
+    line-height: 1.35;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    @apply opacity-50 pointer-events-none;
+  }
+
+  /* Onde au clic — pseudo-élément, aucun JS requis. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0;
+    height: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .btn:active::after {
+    animation: shm-ripple 480ms ease-out;
+  }
+
+  .btn-primary {
+    @apply bg-brand-700 text-white shadow-sm;
+  }
+  .btn-primary:hover {
+    @apply bg-brand-600;
+  }
+  .btn-primary:active {
+    @apply bg-brand-800;
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-secondary {
+    @apply bg-brand-100 text-brand-900;
+  }
+  .btn-secondary:hover {
+    @apply bg-brand-200;
+  }
+  .btn-secondary:active {
+    @apply bg-brand-300;
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-accent {
+    @apply bg-accent text-brand-ink shadow-sm;
+  }
+  .btn-accent:hover {
+    @apply bg-accentHover;
+  }
+  .btn-accent:active {
+    background-color: var(--accent-pressed);
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-warm {
+    @apply bg-warm text-white shadow-sm;
+  }
+  .btn-warm:hover {
+    @apply bg-warmHover;
+  }
+  .btn-warm:active {
+    background-color: #9a3412;
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-brand-800;
+  }
+  .btn-ghost:hover {
+    @apply bg-brand-50;
+  }
+  .btn-ghost:active {
+    @apply bg-brand-100;
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-danger {
+    @apply bg-red-600 text-white shadow-sm;
+  }
+  .btn-danger:hover {
+    @apply bg-red-700;
+  }
+  .btn-danger:active {
+    @apply bg-red-800;
+    transform: translateY(1px) scale(0.98);
+  }
+
+  /* Variante icône seule : même états, forme compacte. */
+  .btn-icon {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-lg select-none;
+    transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-icon:focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2;
+  }
+  .btn-icon:active {
+    transform: scale(0.92);
+  }
+}
+
+@keyframes shm-ripple {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 0.28;
+  }
+  100% {
+    width: 240%;
+    height: 240%;
+    opacity: 0;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    background-color: var(--page);
+    @apply text-foreground font-sans;
+    font-family: "Tajawal", system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-brand-900;
+  }
+
+  :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  pre,
+  code {
+    overflow-x: auto;
+    white-space: pre;
+  }
+}
