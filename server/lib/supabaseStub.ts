@@ -355,11 +355,14 @@ export function createStubClient() {
         error: entry ? null : null,
       };
     },
-    async upload(path: string, body: { length?: number } | Buffer) {
+    async upload(path: string, body: { length?: number } | Buffer, options?: { upsert?: boolean }) {
       const key = `${bucket}/${path}`;
-      if (storage.has(key)) return { data: null, error: { message: "The resource already exists" } };
+      if (storage.has(key) && !options?.upsert) return { data: null, error: { message: "The resource already exists" } };
       storage.set(key, { bucket, path, size: (body as Buffer).length ?? 0 });
       return { data: { path }, error: null };
+    },
+    getPublicUrl(path: string) {
+      return { data: { publicUrl: `https://stub.invalid/storage/v1/object/public/${bucket}/${path}` } };
     },
     async remove(paths: string[]) {
       for (const path of paths) storage.delete(`${bucket}/${path}`);
@@ -367,5 +370,16 @@ export function createStubClient() {
     },
   });
 
-  return { from, storage: { from: storageFrom } } as any;
+  return {
+    from,
+    storage: {
+      from: storageFrom,
+      async updateBucket() {
+        return { data: { message: "Successfully updated" }, error: null };
+      },
+      async createBucket(id: string) {
+        return { data: { name: id }, error: null };
+      },
+    },
+  } as any;
 }

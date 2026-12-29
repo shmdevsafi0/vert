@@ -32,7 +32,7 @@ interface AcceptResponse {
 
 type CardState =
   | { status: "pending" }
-  | { status: "ready"; dataUrl: string; signedUrl: string | null; saved: boolean }
+  | { status: "ready"; dataUrl: string; publicUrl: string | null; saved: boolean }
   | { status: "failed" };
 
 interface CardSaveResponse {
@@ -95,18 +95,18 @@ export default function PendingRegistrations() {
           const dataUrl = canvas.toDataURL("image/png");
           downloadDataUrl(dataUrl, `carte-${documentBaseName(req)}.png`);
           let saved = true;
-          let signedUrl: string | null = null;
+          let publicUrl: string | null = null;
           try {
             const result = await apiRequest<CardSaveResponse>(`${API_BASE_URL}/api/badges/${encodeURIComponent(req.generated_id)}/card`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ dataUrl }),
             });
-            signedUrl = result.data.cardUrl;
+            publicUrl = result.data.cardUrl;
           } catch {
             saved = false;
           }
-          card = { status: "ready", dataUrl, signedUrl, saved };
+          card = { status: "ready", dataUrl, publicUrl, saved };
         } catch {
           card = { status: "failed" };
         }
@@ -227,7 +227,7 @@ export default function PendingRegistrations() {
                   {validated.card.status === "ready" && (
                     <>
                       <img
-                        src={validated.card.signedUrl ?? validated.card.dataUrl}
+                        src={validated.card.publicUrl ?? validated.card.dataUrl}
                         alt={`Carte de ${validated.req.first_name} ${validated.req.last_name}`}
                         className="mx-auto w-full max-w-md rounded"
                       />

@@ -4,6 +4,7 @@ import { getServerSupabase } from "./supabase";
 import { memberArtifactPath, storedMemberArtifactPath } from "./storagePaths";
 
 export const MEMBER_ARTIFACTS_BUCKET = "member-artifacts";
+export const MEMBER_CARDS_BUCKET = "member-cards";
 export const MAX_CARD_BYTES = 3 * 1024 * 1024;
 
 const PNG_DATA_URL_PREFIX = "data:image/png;base64,";
@@ -39,12 +40,31 @@ export async function uploadMemberArtifact(
   return path;
 }
 
-export async function createMemberArtifactSignedUrl(path: string): Promise<string> {
-  const { data, error } = await getServerSupabase()
-    .storage.from(MEMBER_ARTIFACTS_BUCKET)
-    .createSignedUrl(path, 60 * 60);
-  if (error || !data?.signedUrl) throw error ?? new Error("URL signée indisponible");
-  return data.signedUrl;
+export async function uploadPublicMemberCard(
+  firstName: string,
+  lastName: string,
+  generatedId: string,
+  png: Buffer,
+): Promise<string> {
+  const supabase = getServerSupabase();
+  const { error: updateError } = await supabase.storage.updateBucket(MEMBER_CARDS_BUCKET, { public: true });
+  if (updateError) {
+    const { error: createError } = await supabase.storage.createBucket(MEMBER_CARDS_BUCKET, {
+      public: true,
+      fileSizeLimit: MAX_CARD_BYTES,
+      allowedMimeTypes: ["image/png"],
+    });
+    if (createError) throw createError;
+  }
+
+  const path = memberArtifactPath(firstName, lastName, generatedId, "card.png");
+  const storage = supabase.storage.from(MEMBER_CARDS_BUCKET);
+  const { error } = await storage.upload(path, png, { contentType: "image/png", upsert: true });
+  if (error) throw error;
+
+  const publicUrl = storage.getPublicUrl(path).data.publicUrl;
+  new URL(publicUrl);
+  return publicUrl;
 }
 
 export function renderMemberQrPng(generatedId: string, badgeKey: Buffer): Promise<Buffer> {

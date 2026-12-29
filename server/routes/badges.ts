@@ -2,12 +2,12 @@ import { Router } from "express";
 import { z } from "zod";
 import { readBadgeKey } from "../lib/badgeToken";
 import {
-  createMemberArtifactSignedUrl,
   decodePngDataUrl,
   downloadMemberArtifact,
   pngDataUrl,
   renderMemberQrPng,
   uploadMemberArtifact,
+  uploadPublicMemberCard,
 } from "../lib/memberArtifacts";
 import { getServerSupabase } from "../lib/supabase";
 import { requireAuth } from "../middleware/requireAuth";
@@ -87,14 +87,13 @@ router.post("/:generated_id/card", async (req, res) => {
     if (memberError) throw memberError;
     if (!member) return res.status(404).json({ error: "Membre introuvable", data: null });
 
-    const cardPath = await uploadMemberArtifact(member.first_name, member.last_name, generatedId.data, "card.png", png);
+    const cardUrl = await uploadPublicMemberCard(member.first_name, member.last_name, generatedId.data, png);
     const { error: updateError } = await supabase
       .from("users_kachaf")
-      .update({ pdf_url: cardPath, documents_generated_at: new Date().toISOString() })
+      .update({ pdf_url: cardUrl, documents_generated_at: new Date().toISOString() })
       .eq("id", member.id);
     if (updateError) throw updateError;
 
-    const cardUrl = await createMemberArtifactSignedUrl(cardPath);
     return res.json({ error: null, data: { cardUrl } });
   } catch (error) {
     console.error("Badge card error:", error instanceof Error ? error.message : "unknown");
