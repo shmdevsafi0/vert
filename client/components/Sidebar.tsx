@@ -1,6 +1,6 @@
 import {
   X, LogOut, Home, User, FileText,
-  DatabaseZap, ChevronLeft, ClipboardPlus, FilePlus2, PanelRightClose, PanelRightOpen, UsersRound, UserCheck,
+  DatabaseZap, ChevronLeft, ClipboardPlus, FilePlus2, FolderOpen, PanelRightClose, PanelRightOpen, UsersRound, UserCheck,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -18,6 +18,7 @@ const menuItems = [
   { icon: User,          label: 'حسابي',                href: '/account' },
   { icon: FileText,      label: 'التقارير',             href: '/reports' },
   { icon: FilePlus2,     label: 'مستند جديد',           href: '/nouveau-document' },
+  { icon: FolderOpen,    label: 'المستندات المحفوظة',   href: '/mes-documents' },
   { icon: FilePlus2,     label: 'مستند قادة المراحل',   href: '/nouveau-document-qada' },
   { icon: ClipboardPlus, label: 'تقرير جديد',           href: '/add-report' },
   { icon: UsersRound,    label: 'هيكلة',                href: '/hierarchy' },
