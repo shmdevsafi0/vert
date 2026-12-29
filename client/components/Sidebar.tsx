@@ -1,5 +1,5 @@
 import {
-  X, LogOut, Home, User, FileText,
+  X, LogOut, Home, User, FileText, Camera,
   DatabaseZap, ChevronLeft, ClipboardPlus, FilePlus2, FolderOpen, PanelRightClose, PanelRightOpen, UsersRound, UserCheck,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -23,6 +23,7 @@ const menuItems = [
   { icon: ClipboardPlus, label: 'تقرير جديد',           href: '/add-report' },
   { icon: UsersRound,    label: 'هيكلة',                href: '/hierarchy' },
   { icon: UserCheck,     label: 'طلبات التسجيل',        href: '/pending-registrations' },
+  { icon: Camera,        label: 'تسجيل الحضور',         href: '/attendance-scan' },
   { icon: DatabaseZap,   label: 'مساحة التخزين',        href: '/sync-cache' },
 ];
 

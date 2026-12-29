@@ -24,6 +24,7 @@ import Hierarchy from "./pages/Hierarchy";
 import AddReport from "./pages/AddReport";
 import ReportSuccess from "./pages/ReportSuccess";
 import PendingRegistrations from "./pages/PendingRegistrations";
+import AttendanceScan from "./pages/AttendanceScan";
 
 const App = () => (
   <BrowserRouter>
@@ -47,6 +48,7 @@ const App = () => (
       <Route path="/hierarchy" element={<RequireAuth><Hierarchy /></RequireAuth>} />
       <Route path="/sync-cache" element={<RequireAuth allowOfflineAccess><SyncCache /></RequireAuth>} />
       <Route path="/pending-registrations" element={<RequireAuth><PendingRegistrations /></RequireAuth>} />
+      <Route path="/attendance-scan" element={<RequireAuth><AttendanceScan /></RequireAuth>} />
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

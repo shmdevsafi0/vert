@@ -1,27 +1,25 @@
 /**
  * Minimal IndexedDB wrapper for Qada's offline store.
  *
- * v6 : ne conserve plus que le cache des rapports. Les magasins
- * membres, séances, présences et badges sont supprimés à la mise à
- * niveau pour ne laisser aucune donnée personnelle sur l'appareil.
+ * v8 : conserve le cache minimal des membres et la file de scans de présence.
  */
 
 const DB_NAME = "qada-offline";
-const DB_VERSION = 7;
+const DB_VERSION = 8;
 
 const OBSOLETE_STORES = [
-  "members",
   "sessions",
   "attendanceQueue",
   "attendanceCache",
   "membershipQueue",
-  "scanQueue",
 ] as const;
 
 export const STORES = {
   reports: "reports",
   meta: "meta",
   outbox: "outbox",
+  members: "members",
+  scanQueue: "scanQueue",
 } as const;
 
 export type StoreName = (typeof STORES)[keyof typeof STORES];
@@ -39,8 +37,12 @@ function openDb(): Promise<IDBDatabase> {
 
     const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = (event) => {
       const db = request.result;
+
+      if (event.oldVersion < DB_VERSION && db.objectStoreNames.contains(STORES.members)) {
+        request.transaction?.objectStore(STORES.members).clear();
+      }
 
       for (const name of OBSOLETE_STORES) {
         if (db.objectStoreNames.contains(name)) {
@@ -58,6 +60,12 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORES.outbox)) {
         const outbox = db.createObjectStore(STORES.outbox, { keyPath: "id" });
         outbox.createIndex("next_attempt_at", "next_attempt_at");
+      }
+      if (!db.objectStoreNames.contains(STORES.members)) {
+        db.createObjectStore(STORES.members, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(STORES.scanQueue)) {
+        db.createObjectStore(STORES.scanQueue, { keyPath: "client_op_id" });
       }
     };
 

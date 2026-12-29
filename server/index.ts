@@ -16,6 +16,7 @@ import documentsRoutes from "./routes/documents";
 import badgesRoutes from "./routes/badges";
 import pendingRegistrationsRoutes from "./routes/pendingRegistrations";
 import offlineVerifyRoutes from "./routes/offlineVerify";
+import attendanceRoutes from "./routes/attendance";
 
 export function createServer() {
   const app = createBaseApp();
@@ -37,6 +38,7 @@ export function createServer() {
   app.use("/api/badges", badgesRoutes);
   app.use("/api/pending-registrations", pendingRegistrationsRoutes);
   app.use("/api/offline", offlineVerifyRoutes);
+  app.use("/api/attendance", attendanceRoutes);
 
   // Toute route /api inconnue répond en JSON 404 (et non avec la SPA).
   app.use("/api", apiNotFound);
