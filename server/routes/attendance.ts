@@ -19,6 +19,8 @@ const syncSchema = z.object({
   device_id: z.string().trim().min(1).max(200),
   scans: z.array(scanSchema).min(1).max(50),
 }).strict();
+const MAX_SCAN_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_FUTURE_SCAN_MS = 5 * 60 * 1000;
 
 router.post('/verify-badge', async (req, res) => {
   const body = badgeSchema.safeParse(req.body);
@@ -56,7 +58,12 @@ router.post('/scans/sync', async (req, res) => {
     const results: Array<{ client_op_id: string; outcome: 'accepted' | 'duplicate' | 'rejected' | 'error' }> = [];
 
     for (const scan of body.data.scans) {
-      if (scan.chef_id !== req.user_id) {
+      const scannedAt = Date.parse(scan.scanned_at);
+      if (
+        scan.chef_id !== req.user_id ||
+        scannedAt < Date.now() - MAX_SCAN_AGE_MS ||
+        scannedAt > Date.now() + MAX_FUTURE_SCAN_MS
+      ) {
         results.push({ client_op_id: scan.client_op_id, outcome: 'rejected' });
         continue;
       }

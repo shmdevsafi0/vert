@@ -1,6 +1,7 @@
 import { getOrCreateDeviceId, storeDeviceTrust } from './offline/deviceTrust';
 import { API_BASE_URL } from './apiConfig';
 import { saveChefSession, loadChefSession, clearChefSession, restoreChefSession, type ChefSessionData } from './sessionStore';
+import { clearCachedMembers } from './offline/membersCache';
 
 export async function registerChef(data: {
   cin: string;
@@ -177,6 +178,11 @@ export async function loginChef(cin: string, password: string, firstName = '', l
 
 export async function logoutChef(): Promise<void> {
   await clearChefSession();
+  try {
+    await clearCachedMembers();
+  } catch (error) {
+    console.warn('[offline] Could not clear cached members:', error);
+  }
 }
 
 export async function getCurrentChef(): Promise<ChefSessionData | null> {

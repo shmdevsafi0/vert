@@ -1,5 +1,6 @@
 import { downloadReportsForOffline, getReportsLastSyncedAt } from "./reportsCache";
 import { downloadMembersForOffline, getMembersLastSyncedAt } from "./membersCache";
+import { flushScanQueue } from "./scanQueue";
 
 const REFRESH_IF_OLDER_THAN_MS = 60 * 60 * 1000; // 1 heure
 
@@ -11,6 +12,7 @@ export async function runInitialSync(): Promise<InitialSyncResult> {
   const [reports] = await Promise.all([
     downloadReportsForOffline(),
     downloadMembersForOffline(),
+    flushScanQueue(),
   ]);
   return { reports };
 }
@@ -29,6 +31,7 @@ export async function runReconnectSync(): Promise<ReconnectSyncResult> {
   const [reportsResult] = await Promise.all([
     reportsStale ? downloadReportsForOffline() : Promise.resolve(null),
     membersStale ? downloadMembersForOffline() : Promise.resolve(null),
+    flushScanQueue(),
   ]);
   return { reportsRefreshed: !!reportsResult && !reportsResult.error };
 }

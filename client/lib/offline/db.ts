@@ -40,8 +40,11 @@ function openDb(): Promise<IDBDatabase> {
     request.onupgradeneeded = (event) => {
       const db = request.result;
 
-      if (event.oldVersion < DB_VERSION && db.objectStoreNames.contains(STORES.members)) {
+      if (event.oldVersion < 8 && db.objectStoreNames.contains(STORES.members)) {
         request.transaction?.objectStore(STORES.members).clear();
+      }
+      if (event.oldVersion < 7 && db.objectStoreNames.contains(STORES.scanQueue)) {
+        db.deleteObjectStore(STORES.scanQueue);
       }
 
       for (const name of OBSOLETE_STORES) {

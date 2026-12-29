@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { runReconnectSync, hasAnyOfflineAccess } from "../lib/offline";
 import { flushOutbox } from "../lib/offline/outbox";
-import { flushScanQueue, getScanQueueLength } from "../lib/offline/scanQueue";
+import { getScanQueueLength } from "../lib/offline/scanQueue";
 import { isChefLoggedIn } from "../lib/authService";
 import { sleep } from "../lib/network";
 
@@ -45,9 +45,8 @@ export default function OfflineSyncProvider() {
         // D'abord les écritures en attente (elles portent les données du chef),
         // puis le rafraîchissement du cache de lecture.
         const stats = await flushOutbox();
-        await flushScanQueue();
-        const scanPending = await getScanQueueLength();
         await runReconnectSync();
+        const scanPending = await getScanQueueLength();
         scheduleRetry(stats.pending + scanPending, 0);
       } catch (error) {
         console.warn("[offline] sync failed:", error instanceof Error ? error.message : error);

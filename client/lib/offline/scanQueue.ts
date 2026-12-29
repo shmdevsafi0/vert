@@ -33,7 +33,10 @@ function newClientOpId(): string {
 }
 
 export async function getScanQueueLength(): Promise<number> {
-  return (await idbGetAll<QueuedScan>(STORES.scanQueue)).length;
+  const chef = await getCurrentChef();
+  if (!chef) return 0;
+  const chefId = String(chef.id);
+  return (await idbGetAll<QueuedScan>(STORES.scanQueue)).filter((scan) => scan.chef_id === chefId).length;
 }
 
 export async function queueScan(badgeToken: string, scannedAt: string): Promise<void> {
@@ -64,66 +67,77 @@ export async function flushScanQueue(): Promise<ScanFlushSummary> {
     return { ...EMPTY_SUMMARY, networkFailure: true };
   }
 
-  const queued = await idbGetAll<QueuedScan>(STORES.scanQueue);
-  if (!queued.length) return EMPTY_SUMMARY;
+  const chef = await getCurrentChef();
+  if (!chef) return EMPTY_SUMMARY;
+  const chefId = String(chef.id);
+  const deviceId = await getOrCreateDeviceId();
+  const total: ScanFlushSummary = { ...EMPTY_SUMMARY };
 
-  const batch = [...queued]
-    .sort((a, b) => new Date(a.scanned_at).getTime() - new Date(b.scanned_at).getTime())
-    .slice(0, MAX_SYNC_BATCH);
+  while (true) {
+    const queued = (await idbGetAll<QueuedScan>(STORES.scanQueue)).filter((scan) => scan.chef_id === chefId);
+    if (!queued.length) return total;
 
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE_URL}/api/attendance/scans/sync`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(await getAuthHeaders()),
-      },
-      body: JSON.stringify({
-        device_id: await getOrCreateDeviceId(),
-        scans: batch.map(({ client_op_id, badge_token, scanned_at, chef_id }) => ({
-          client_op_id,
-          badge_token,
-          scanned_at,
-          chef_id,
-        })),
-      }),
-    });
-  } catch {
-    await Promise.all(batch.map((scan) => idbPut(STORES.scanQueue, { ...scan, attempt_count: scan.attempt_count + 1 })));
-    return { ...EMPTY_SUMMARY, attempted: batch.length, networkFailure: true };
-  }
+    const batch = [...queued]
+      .sort((a, b) => new Date(a.scanned_at).getTime() - new Date(b.scanned_at).getTime())
+      .slice(0, MAX_SYNC_BATCH);
 
-  if (!response.ok) {
-    await Promise.all(batch.map((scan) => idbPut(STORES.scanQueue, { ...scan, attempt_count: scan.attempt_count + 1 })));
-    return { ...EMPTY_SUMMARY, attempted: batch.length, errors: batch.length };
-  }
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/api/attendance/scans/sync`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await getAuthHeaders()),
+        },
+        body: JSON.stringify({
+          device_id: deviceId,
+          scans: batch.map(({ client_op_id, badge_token, scanned_at, chef_id }) => ({
+            client_op_id,
+            badge_token,
+            scanned_at,
+            chef_id,
+          })),
+        }),
+      });
+    } catch {
+      await Promise.all(batch.map((scan) => idbPut(STORES.scanQueue, { ...scan, attempt_count: scan.attempt_count + 1 })));
+      return { ...total, attempted: total.attempted + batch.length, networkFailure: true };
+    }
 
-  const body = await response.json().catch(() => null) as ScanSyncResponse | null;
-  if (!body || !Array.isArray(body.results)) {
-    await Promise.all(batch.map((scan) => idbPut(STORES.scanQueue, { ...scan, attempt_count: scan.attempt_count + 1 })));
-    return { ...EMPTY_SUMMARY, attempted: batch.length, errors: batch.length };
-  }
+    if (!response.ok) {
+      await Promise.all(batch.map((scan) => idbPut(STORES.scanQueue, { ...scan, attempt_count: scan.attempt_count + 1 })));
+      const body = await response.json().catch(() => null);
+      throw new Error(body?.error || 'Impossible de synchroniser les présences');
+    }
 
-  const outcomeById = new Map(body.results.map((result) => [result.client_op_id, result.outcome]));
-  const summary: ScanFlushSummary = { ...EMPTY_SUMMARY, attempted: batch.length };
+    const body = await response.json().catch(() => null) as ScanSyncResponse | null;
+    if (!body || !Array.isArray(body.results)) {
+      await Promise.all(batch.map((scan) => idbPut(STORES.scanQueue, { ...scan, attempt_count: scan.attempt_count + 1 })));
+      throw new Error('Réponse invalide du serveur de présence');
+    }
 
-  for (const scan of batch) {
-    const outcome = outcomeById.get(scan.client_op_id);
-    if (outcome === 'accepted') {
-      summary.accepted += 1;
-      await idbDelete(STORES.scanQueue, scan.client_op_id);
-    } else if (outcome === 'duplicate') {
-      summary.duplicates += 1;
-      await idbDelete(STORES.scanQueue, scan.client_op_id);
-    } else if (outcome === 'rejected') {
-      summary.rejected += 1;
-      await idbDelete(STORES.scanQueue, scan.client_op_id);
-    } else {
-      summary.errors += 1;
-      await idbPut(STORES.scanQueue, { ...scan, attempt_count: scan.attempt_count + 1 });
+    total.attempted += batch.length;
+    const outcomeById = new Map(body.results.map((result) => [result.client_op_id, result.outcome]));
+
+    for (const scan of batch) {
+      const outcome = outcomeById.get(scan.client_op_id);
+      if (outcome === 'accepted') {
+        total.accepted += 1;
+        await idbDelete(STORES.scanQueue, scan.client_op_id);
+      } else if (outcome === 'duplicate') {
+        total.duplicates += 1;
+        await idbDelete(STORES.scanQueue, scan.client_op_id);
+      } else if (outcome === 'rejected') {
+        total.rejected += 1;
+        await idbDelete(STORES.scanQueue, scan.client_op_id);
+      } else {
+        total.errors += 1;
+        await idbPut(STORES.scanQueue, { ...scan, attempt_count: scan.attempt_count + 1 });
+      }
+    }
+
+    if (total.rejected > 0 || total.errors > 0) {
+      throw new Error('Un ou plusieurs passages ont été refusés ou restent en attente.');
     }
   }
-
-  return summary;
 }

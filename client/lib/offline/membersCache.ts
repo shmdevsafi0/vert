@@ -1,6 +1,6 @@
 import { API_BASE_URL } from '../apiConfig';
 import { apiRequest } from '../api';
-import { idbGet, idbGetAll, idbPut, idbReplaceAll, STORES } from './db';
+import { idbDelete, idbGet, idbGetAll, idbPut, idbReplaceAll, STORES } from './db';
 
 export interface CachedMember {
   id: string;
@@ -40,6 +40,11 @@ export async function getCachedMembers(): Promise<CachedMember[]> {
 
   const download = await downloadMembersForOffline();
   return download.error ? cached : idbGetAll<CachedMember>(STORES.members);
+}
+
+export async function clearCachedMembers(): Promise<void> {
+  await idbReplaceAll(STORES.members, []);
+  await idbDelete(STORES.meta, LAST_MEMBERS_SYNC_KEY);
 }
 
 export async function getMembersLastSyncedAt(): Promise<Date | null> {
