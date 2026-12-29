@@ -39,6 +39,14 @@ export async function uploadMemberArtifact(
   return path;
 }
 
+export async function createMemberArtifactSignedUrl(path: string): Promise<string> {
+  const { data, error } = await getServerSupabase()
+    .storage.from(MEMBER_ARTIFACTS_BUCKET)
+    .createSignedUrl(path, 60 * 60);
+  if (error || !data?.signedUrl) throw error ?? new Error("URL signée indisponible");
+  return data.signedUrl;
+}
+
 export function renderMemberQrPng(generatedId: string, badgeKey: Buffer): Promise<Buffer> {
   const token = encryptBadgeToken(generatedId, badgeKey);
   return QRCode.toBuffer(token, { type: "png", width: 920, margin: 1 });
