@@ -181,7 +181,7 @@ export default function AttendanceScan() {
             {state === 'idle' && (
               <button
                 onClick={startScanning}
-                className="w-full flex items-center justify-center gap-2 bg-shm-red text-white font-semibold py-4 rounded-lg"
+                className="w-full flex items-center justify-center gap-2 bg-red-700 hover:bg-red-800 active:bg-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 transition-colors text-white font-semibold py-4 rounded-lg"
               >
                 <Camera size={20} />
                 Démarrer le scan
@@ -217,7 +217,7 @@ export default function AttendanceScan() {
                   <h2 className="text-2xl font-bold text-gray-900">
                     {matchedMember.first_name} {matchedMember.last_name}
                   </h2>
-                  <span className="inline-block mt-2 px-4 py-1 rounded-full bg-red-50 text-shm-red font-bold">
+                  <span className="inline-block mt-2 px-4 py-1 rounded-full bg-red-50 text-red-700 font-bold">
                     {matchedMember.generated_id}
                   </span>
                   {genderLabel && <p className="text-gray-500 text-sm mt-2">{genderLabel}</p>}
@@ -243,7 +243,7 @@ export default function AttendanceScan() {
                   <button
                     onClick={handleValidate}
                     disabled={recentlyScanned}
-                    className="flex-1 flex items-center justify-center gap-2 bg-shm-red text-white font-semibold py-3 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex-1 flex items-center justify-center gap-2 bg-red-700 hover:bg-red-800 active:bg-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 transition-colors text-white font-semibold py-3 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <CheckCircle2 size={18} />
                     Confirmer la présence
@@ -278,7 +278,7 @@ export default function AttendanceScan() {
                 )}
                 <button
                   onClick={startScanning}
-                  className="mt-5 w-full bg-shm-red text-white font-semibold py-3 rounded-lg"
+                  className="mt-5 w-full bg-red-700 hover:bg-red-800 active:bg-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 transition-colors text-white font-semibold py-3 rounded-lg"
                 >
                   Scanner un autre membre
                 </button>
@@ -289,7 +289,7 @@ export default function AttendanceScan() {
               <div className="text-center py-6">
                 <XCircle className="mx-auto text-red-500 mb-3" size={40} />
                 <p className="text-red-600 text-sm mb-5">{error}</p>
-                <button onClick={startScanning} className="w-full bg-shm-red text-white font-semibold py-3 rounded-lg">
+                <button onClick={startScanning} className="w-full bg-red-700 hover:bg-red-800 active:bg-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 transition-colors text-white font-semibold py-3 rounded-lg">
                   Réessayer
                 </button>
               </div>
