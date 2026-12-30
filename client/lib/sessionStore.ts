@@ -110,3 +110,10 @@ export async function getFieldAccessToken(): Promise<string | null> {
 export async function clearFieldAccessToken(): Promise<void> {
   await storageRemove(FIELD_ACCESS_TOKEN_STORAGE);
 }
+
+export async function getCurrentAccessMode(): Promise<"chef" | "team" | null> {
+  const chefToken = await getStoredChefToken();
+  if (chefToken && isJwtStillValid(chefToken)) return "chef";
+  const fieldToken = await getFieldAccessToken();
+  return fieldToken && isJwtStillValid(fieldToken) ? "team" : null;
+}

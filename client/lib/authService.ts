@@ -1,6 +1,6 @@
 import { getOrCreateDeviceId, storeDeviceTrust } from './offline/deviceTrust';
 import { API_BASE_URL } from './apiConfig';
-import { saveChefSession, loadChefSession, clearChefSession, restoreChefSession, type ChefSessionData } from './sessionStore';
+import { saveChefSession, loadChefSession, clearChefSession, clearFieldAccessToken, restoreChefSession, type ChefSessionData } from './sessionStore';
 import { clearCachedMembers } from './offline/membersCache';
 
 export async function registerChef(data: {
@@ -147,6 +147,11 @@ export async function loginChef(cin: string, password: string, firstName = '', l
     };
 
     await saveChefSession(sessionData, typeof result.token === 'string' ? result.token : null);
+    try {
+      await clearFieldAccessToken();
+    } catch (error) {
+      console.warn('[offline] Could not clear the field access token:', error);
+    }
 
     // Persist device trust for offline use, if the server issued one.
     // Never blocks or fails the login itself.
@@ -178,6 +183,7 @@ export async function loginChef(cin: string, password: string, firstName = '', l
 
 export async function logoutChef(): Promise<void> {
   await clearChefSession();
+  await clearFieldAccessToken();
   try {
     await clearCachedMembers();
   } catch (error) {

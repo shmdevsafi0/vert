@@ -29,8 +29,14 @@ export async function downloadReportsForOffline(): Promise<{
   error: string | null;
 }> {
   try {
-    const data = await fetchData<CachedReport[]>("/reports");
-    const reports = (data ?? []).map((r) => ({
+    const pageSize = 500;
+    const allReports: CachedReport[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const page = await fetchData<CachedReport[]>(`/reports?limit=${pageSize}&offset=${offset}`);
+      allReports.push(...(page ?? []));
+      if (!page || page.length < pageSize) break;
+    }
+    const reports = allReports.map((r) => ({
       id: r.id,
       title: r.title,
       location: r.location,

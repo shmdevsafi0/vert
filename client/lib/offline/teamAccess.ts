@@ -1,4 +1,5 @@
 import {
+  clearChefSession,
   clearFieldAccessToken,
   getFieldAccessToken,
   setFieldAccessToken,
@@ -14,11 +15,8 @@ interface FieldAccessResponse {
 }
 
 /**
- * Redeems the shared field key once, online, for a 30-day local token.
- * After this the app can show the cached reports list with no network
- * at all (see pages/OfflineAccess.tsx and RequireAuth's
- * allowOfflineAccess). The token is never accepted by /api/data —
- * it only unlocks local reads.
+ * Redeems the shared field key once, online, for a 30-day team token.
+ * The server accepts it for shared team data, not for chef account actions.
  */
 export type FieldAccessResult = "success" | "invalid" | "not-configured" | "unavailable";
 
@@ -37,6 +35,7 @@ export async function unlockFieldAccess(enteredKey: string): Promise<FieldAccess
     if (!res.ok) return "unavailable";
     const data = await res.json().catch(() => null) as FieldAccessResponse | null;
     if (!data?.ok || typeof data.token !== "string" || !data.token) return "unavailable";
+    await clearChefSession();
     await setFieldAccessToken(data.token);
     return "success";
   } catch {

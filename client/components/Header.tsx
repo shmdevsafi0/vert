@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LogOut, Menu } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { logoutChef, getCurrentChef } from '../lib/authService';
+import { getCurrentAccessMode } from '../lib/sessionStore';
 
 interface HeaderProps { onMenuClick: () => void; }
 
@@ -10,8 +11,11 @@ export default function Header({ onMenuClick }: HeaderProps) {
   const [chefRole, setChefRole] = useState<string | undefined>(undefined);
   useEffect(() => {
     let cancelled = false;
-    getCurrentChef().then((chef) => {
-      if (!cancelled) { setDisplayName(chef?.firstName || 'القائد'); setChefRole(chef?.role); }
+    Promise.all([getCurrentChef(), getCurrentAccessMode()]).then(([chef, mode]) => {
+      if (!cancelled) {
+        setDisplayName(mode === 'team' ? 'الفريق الميداني' : chef?.firstName || 'القائد');
+        setChefRole(mode === 'team' ? 'team' : chef?.role);
+      }
     });
     return () => { cancelled = true; };
   }, []);
@@ -28,11 +32,11 @@ export default function Header({ onMenuClick }: HeaderProps) {
         </Link>
         <div className="hidden md:flex items-center gap-8"><nav className="flex items-center gap-6">
           <Link to="/dashboard" className="text-white/90 hover:text-white active:text-brand-100 transition-colors font-medium text-sm">لوحة التحكم</Link>
-          <Link to="/account" className="text-white/90 hover:text-white active:text-brand-100 transition-colors font-medium text-sm">حسابي</Link>
+          {chefRole !== 'team' && <Link to="/account" className="text-white/90 hover:text-white active:text-brand-100 transition-colors font-medium text-sm">حسابي</Link>}
         </nav></div>
         <div className="flex items-center gap-3">
           <div className="hidden md:flex items-center gap-3"><div className="text-end">
-            <p className="text-white font-semibold text-sm">{displayName}</p><p className="text-white/70 text-xs">{chefRole === 'main' ? 'القائد الرئيسي' : 'القائد'}</p>
+            <p className="text-white font-semibold text-sm">{displayName}</p><p className="text-white/70 text-xs">{chefRole === 'team' ? 'وضع الفريق' : chefRole === 'main' ? 'القائد الرئيسي' : 'القائد'}</p>
           </div><button onClick={handleLogout} className="btn-icon text-white hover:bg-white/15 active:bg-white/25" title="تسجيل الخروج"><LogOut size={20} /></button></div>
           <button onClick={onMenuClick} className="btn-icon md:hidden text-white hover:bg-white/15 active:bg-white/25"><Menu size={24} /></button>
         </div>

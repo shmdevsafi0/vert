@@ -1,10 +1,13 @@
-import { getStoredChefToken } from './sessionStore';
+import { getFieldAccessToken, getStoredChefToken, isJwtStillValid } from './sessionStore';
 import { API_BASE_URL } from './apiConfig';
 import { fetchWithRetry, fetchWithTimeout } from './network';
 
 export async function getAuthHeaders(): Promise<HeadersInit> {
-  const token = await getStoredChefToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  const chefToken = await getStoredChefToken();
+  if (chefToken && isJwtStillValid(chefToken)) return { Authorization: `Bearer ${chefToken}` };
+
+  const fieldToken = await getFieldAccessToken();
+  return fieldToken && isJwtStillValid(fieldToken) ? { Authorization: `Bearer ${fieldToken}` } : {};
 }
 
 export async function apiRequest<T>(input: RequestInfo | URL, init: RequestInit = {}): Promise<T> {

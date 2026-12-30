@@ -5,6 +5,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { logoutChef } from '../lib/authService';
+import { getCurrentAccessMode } from '../lib/sessionStore';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -32,6 +33,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(
     () => localStorage.getItem(COLLAPSED_STORAGE_KEY) === 'true',
   );
+  const [teamMode, setTeamMode] = useState(false);
+
+  useEffect(() => {
+    getCurrentAccessMode().then((mode) => setTeamMode(mode === 'team'));
+  }, []);
 
   useEffect(() => {
     localStorage.setItem(COLLAPSED_STORAGE_KEY, String(collapsed));
@@ -102,7 +108,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* Liens de navigation — scroll ici, pas la page */}
         <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-2">
-          {menuItems.map(({ icon: Icon, label, href }) => {
+          {menuItems.filter(({ href }) => !teamMode || href !== '/account').map(({ icon: Icon, label, href }) => {
             const active = location.pathname === href ||
               (href !== '/' && location.pathname.startsWith(href));
             return (

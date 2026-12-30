@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAuth } from "../middleware/requireAuth";
+import { requireAuth, requireChefSession } from "../middleware/requireAuth";
 import { revokeSessionToken } from "../lib/sessionTokens";
 
 /**
@@ -12,7 +12,7 @@ import { revokeSessionToken } from "../lib/sessionTokens";
  */
 const router = Router();
 
-router.post("/logout", requireAuth, async (req, res) => {
+router.post("/logout", requireAuth, requireChefSession, async (req, res) => {
   try {
     if (req.auth?.jti) {
       await revokeSessionToken(req.auth.jti, req.auth.exp);

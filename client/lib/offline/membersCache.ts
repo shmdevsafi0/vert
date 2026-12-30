@@ -15,7 +15,13 @@ const LAST_MEMBERS_SYNC_KEY = 'members_last_synced_at';
 export async function downloadMembersForOffline(): Promise<{ count: number; error: string | null }> {
   try {
     const result = await apiRequest<{ data: CachedMember[] }>(`${API_BASE_URL}/api/badges/members`);
-    const members = result.data ?? [];
+    const members = (result.data ?? []).map((member) => ({
+      id: member.id,
+      generated_id: member.generated_id,
+      first_name: member.first_name,
+      last_name: member.last_name,
+      gender: member.gender,
+    }));
     await idbReplaceAll(STORES.members, members);
     await idbPut(STORES.meta, {
       key: LAST_MEMBERS_SYNC_KEY,

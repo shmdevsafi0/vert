@@ -37,7 +37,7 @@ const App = () => (
       <Route path="/offline-access" element={<OfflineAccess />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
-      <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
+      <Route path="/account" element={<RequireAuth chefOnly><Account /></RequireAuth>} />
       <Route path="/reports" element={<RequireAuth allowOfflineAccess><Reports /></RequireAuth>} />
       <Route path="/reports/:reportId" element={<RequireAuth><ReportView /></RequireAuth>} />
       <Route path="/add-report" element={<RequireAuth><AddReport /></RequireAuth>} />

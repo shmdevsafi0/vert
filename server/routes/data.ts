@@ -1,7 +1,7 @@
 import { Router, type Response } from "express";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { requireAuth } from "../middleware/requireAuth";
+import { requireAuth, requireChefSession } from "../middleware/requireAuth";
 import { noStore } from "../middleware/security";
 import { getServerSupabase } from "../lib/supabase";
 import { normalizeEmail } from "../lib/emailGuard";
@@ -138,12 +138,14 @@ function formatHierarchyMember(
  * `HIERARCHY_WRITE_ROLES=main,leader` (valeurs de user_chefs.role). Non
  * configuré = tout chef authentifié, comportement historique conservé.
  */
-async function isHierarchyWriter(userId: string): Promise<boolean> {
+async function isHierarchyWriter(userId: string | undefined, mode: "chef" | "team" | undefined): Promise<boolean> {
   const allowedRoles = (process.env.HIERARCHY_WRITE_ROLES ?? "")
     .split(",")
     .map((role) => role.trim().toLowerCase())
     .filter(Boolean);
   if (allowedRoles.length === 0) return true;
+  if (mode === "team") return allowedRoles.includes("team");
+  if (!userId) return false;
 
   const { data, error } = await getServerSupabase()
     .from("user_chefs")
@@ -286,7 +288,9 @@ router.patch("/reports/:id", async (req, res) => {
     const { responsible, ...rest } = parsed.data;
     const updates = responsible === undefined ? rest : { ...rest, author_name: responsible };
     let query = getServerSupabase().from(REPORT_TABLE).update(updates).eq("id", id);
-    if (reportWriteScope() === "owner") query = query.eq("created_by", req.user_id as string);
+    if (reportWriteScope() === "owner") {
+      query = req.auth?.mode === "team" ? query.is("created_by", null) : query.eq("created_by", req.user_id as string);
+    }
     const { data, error } = await query.select(REPORT_COLUMNS).maybeSingle();
     if (error) return fail(res, "report-update", error);
     if (!data) return res.status(404).json({ error: "التقرير غير موجود", data: null });
@@ -301,7 +305,9 @@ router.delete("/reports/:id", async (req, res) => {
   if (!ID_PATTERN.test(id)) return res.status(400).json({ error: "معرّف غير صالح", data: null });
   try {
     let query = getServerSupabase().from(REPORT_TABLE).delete().eq("id", id);
-    if (reportWriteScope() === "owner") query = query.eq("created_by", req.user_id as string);
+    if (reportWriteScope() === "owner") {
+      query = req.auth?.mode === "team" ? query.is("created_by", null) : query.eq("created_by", req.user_id as string);
+    }
     const { data, error } = await query.select("id");
     if (error) return fail(res, "report-delete", error);
     if (!data?.length) return res.status(404).json({ error: "التقرير غير موجود", data: null });
@@ -355,7 +361,7 @@ router.patch("/hierarchy/members/:id", async (req, res) => {
     return res.status(400).json({ error: "اختر منصب الطليعة العليا أو ألغِ العضوية فيها.", data: null });
   }
   try {
-    if (!(await isHierarchyWriter(req.user_id as string))) {
+    if (!(await isHierarchyWriter(req.user_id, req.auth?.mode))) {
       return res.status(403).json({ error: "لا تملك صلاحية تعديل الهيكلة.", data: null });
     }
 
@@ -410,7 +416,7 @@ router.patch("/hierarchy/members/:id", async (req, res) => {
 });
 
 // Profil du chef connecté (jamais le hash du mot de passe).
-router.get("/account", async (req, res) => {
+router.get("/account", requireChefSession, async (req, res) => {
   try {
     const { data, error } = await getServerSupabase()
       .from("user_chefs")
@@ -436,7 +442,7 @@ const updateAccountSchema = z
   })
   .strict();
 
-router.patch("/account", async (req, res) => {
+router.patch("/account", requireChefSession, async (req, res) => {
   const parsed = updateAccountSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "حقول غير صالحة", details: parsed.error.flatten(), data: null });

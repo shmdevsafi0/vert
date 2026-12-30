@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isChefLoggedIn } from '../lib/authService';
+import { hasFieldAccess } from '../lib/offline/teamAccess';
 
 export default function Index() {
   const navigate = useNavigate();
@@ -8,9 +9,9 @@ export default function Index() {
   useEffect(() => {
     let cancelled = false;
 
-    isChefLoggedIn().then((loggedIn) => {
+    Promise.all([isChefLoggedIn(), hasFieldAccess()]).then(([loggedIn, fieldAccess]) => {
       if (cancelled) return;
-      navigate(loggedIn ? '/dashboard' : '/login');
+      navigate(loggedIn ? '/dashboard' : fieldAccess ? '/dashboard' : '/login');
     });
 
     return () => {
