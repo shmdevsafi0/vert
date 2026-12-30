@@ -12,6 +12,7 @@ interface BatchMember {
   first_name: string;
   last_name: string;
   birth_date: string | null;
+  pdf_url: string | null;
 }
 
 interface MembersResponse {
@@ -22,6 +23,11 @@ interface MembersResponse {
 interface QrResponse {
   error: null;
   data: { id: string; qrDataUrl: string }[];
+}
+
+interface CardPublishResponse {
+  error: null;
+  data: { cardUrl: string };
 }
 
 const QR_BATCH_SIZE = 20;
@@ -37,6 +43,16 @@ function dataUrlToBytes(dataUrl: string): Uint8Array<ArrayBuffer> {
 
 function safeFileName(value: string) {
   return value.replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function hasLegacyCardUrl(value: string | null) {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return !url.pathname.includes("/object/public/member-cards/");
+  } catch {
+    return true;
+  }
 }
 
 function downloadBlob(blob: Blob, filename: string) {
@@ -69,6 +85,7 @@ export default function MemberCardsBatch() {
   }, []);
 
   const allSelected = members.length > 0 && selected.size === members.length;
+  const selectedLegacyMembers = members.filter((member) => selected.has(member.id) && hasLegacyCardUrl(member.pdf_url));
 
   const toggleAll = () => setSelected(allSelected ? new Set() : new Set(members.map((member) => member.id)));
 
@@ -79,6 +96,36 @@ export default function MemberCardsBatch() {
       else next.add(id);
       return next;
     });
+
+  async function publishSelectedCards() {
+    if (selectedLegacyMembers.length === 0) return;
+
+    setRunning(true);
+    setError(null);
+    setNotice(null);
+    let published = 0;
+    let failures = 0;
+
+    for (const [index, member] of selectedLegacyMembers.entries()) {
+      setProgress({ done: index, total: selectedLegacyMembers.length });
+      try {
+        const result = await apiRequest<CardPublishResponse>(
+          `${API_BASE_URL}/api/badges/${encodeURIComponent(member.generated_id)}/card/publish`,
+          { method: "POST" },
+        );
+        setMembers((current) =>
+          current.map((item) => (item.id === member.id ? { ...item, pdf_url: result.data.cardUrl } : item)),
+        );
+        published++;
+      } catch {
+        failures++;
+      }
+    }
+
+    setNotice(`تم نشر ${published} بطاقة${failures > 0 ? ` · تعذّر تحويل ${failures}` : ""}`);
+    setProgress(null);
+    setRunning(false);
+  }
 
   async function generate() {
     const selectedMembers = members.filter((member) => selected.has(member.id));
@@ -187,6 +234,16 @@ export default function MemberCardsBatch() {
               </li>
             ))}
           </ul>
+          {selectedLegacyMembers.length > 0 && (
+            <button
+              type="button"
+              onClick={publishSelectedCards}
+              disabled={running}
+              className="btn btn-secondary w-full rounded-2xl px-6 py-4 disabled:opacity-60 sm:w-auto"
+            >
+              {running ? "جاري التحويل…" : `تحويل ${selectedLegacyMembers.length} بطاقة قديمة إلى روابط عامة`}
+            </button>
+          )}
           <button
             type="button"
             onClick={generate}
